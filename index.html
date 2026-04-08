@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Australian Census 2025</title>
+    <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+    <header>
+        <img src="./assets/ABS_Logo.svg" alt="Australian Bureau of Statistics" class="logo">
+        <h1>Australian Census 2025</h1>
+        <div class="progress-container">
+            <div class="progress-steps">
+                <div class="step" data-step="1">Household</div>
+                <div class="step" data-step="2">People</div>
+                <div class="step" data-step="3">Dwelling</div>
+                <div class="step" data-step="4">Animals</div>
+                <div class="step" data-step="5">Feedback</div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <form id="censusForm" method="POST" action="https://sigma.usq.edu.au/courses/CSC8740/reflect.php">
+            <!-- Section 1: Household Information -->
+            <section id="section1" class="form-section active">
+                <h2>Household Information</h2>
+                <div class="form-group">
+                    <label for="numPeople">How many people spent the census night at this dwelling?</label>
+                    <input type="number" id="numPeople" name="numPeople" min="1" max="20" required>
+                    <span class="help-icon" data-help="people-help">?</span>
+                    <div id="people-help" class="help-text">
+                        Include all people who stayed at this dwelling on census night, including visitors.
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="numAnimals">How many types of animal were housed at or in association with this dwelling?</label>
+                    <input type="number" id="numAnimals" name="numAnimals" min="0" max="20">
+                    <span class="help-icon" data-help="animals-help">?</span>
+                    <div id="animals-help" class="help-text">
+                        Include all pets or other animals cared for by household members.
+                    </div>
+                </div>
+                <div class="navigation">
+                    <button type="button" class="next-btn">Next: People Details</button>
+                </div>
+            </section>
+
+            <!-- Section 2: People Details (dynamically generated) -->
+            <section id="peopleSection" class="form-section">
+                <div id="peopleContainer"></div>
+                <template id="personTemplate">
+                    <div class="person-form">
+                        <h3>Person <span class="person-number"></span></h3>
+                        <div class="form-group">
+                            <label for="givenName">Given Name</label>
+                            <input type="text" id="givenName" name="givenName[]" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="familyName">Family Name</label>
+                            <input type="text" id="familyName" name="familyName[]" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Gender</label>
+                            <div class="radio-group">
+                                <label><input type="radio" name="gender[]" value="Male" required> Male</label>
+                                <label><input type="radio" name="gender[]" value="Female"> Female</label>
+                                <label><input type="radio" name="gender[]" value="Non-binary"> Non-binary</label>
+                                <label><input type="radio" name="gender[]" value="Other"> Other</label>
+                                <label><input type="radio" name="gender[]" value="Prefer not to say"> Prefer not to say</label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="dob">Date of Birth</label>
+                            <input type="date" id="dob" name="dob[]" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="countryBirth">Country of Birth</label>
+                            <select id="countryBirth" name="countryBirth[]" required>
+                                <option value="">Select country</option>
+                                <option value="Australia">Australia</option>
+                                <option value="New Zealand">New Zealand</option>
+                                <option value="Fiji">Fiji</option>
+                                <option value="Solomon Islands">Solomon Islands</option>
+                                <option value="Papua New Guinea">Papua New Guinea</option>
+                                <option value="Philippines">Philippines</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="arrivalYear">In what year did you arrive in Australia?</label>
+                            <input type="number" id="arrivalYear" name="arrivalYear[]" min="1900" max="2025">
+                            <span class="help-icon" data-help="arrival-help">?</span>
+                            <div id="arrival-help" class="help-text">
+                                Only answer this if you were not born in Australia.
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Are you an Australian Citizen?</label>
+                            <div class="radio-group">
+                                <label><input type="radio" name="citizen[]" value="Yes" required> Yes</label>
+                                <label><input type="radio" name="citizen[]" value="No"> No</label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="otherLanguage">Do you speak a language other than English?</label>
+                            <select id="otherLanguage" name="otherLanguage[]">
+                                <option value="English Only">English Only</option>
+                                <option value="Mandarin">Mandarin</option>
+                                <option value="Italian">Italian</option>
+                                <option value="Arabic">Arabic</option>
+                                <option value="Cantonese">Cantonese</option>
+                                <option value="Greek">Greek</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="englishProficiency">How well do you speak English?</label>
+                            <select id="englishProficiency" name="englishProficiency[]">
+                                <option value="">Select option</option>
+                                <option value="Very Well">Very Well</option>
+                                <option value="Well">Well</option>
+                                <option value="Not Well">Not Well</option>
+                                <option value="Not at All">Not at All</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="educationLevel">Highest year of secondary school completed</label>
+                            <select id="educationLevel" name="educationLevel[]">
+                                <option value="">Select option</option>
+                                <option value="Year 7">Year 7</option>
+                                <option value="Year 8">Year 8</option>
+                                <option value="Year 9">Year 9</option>
+                                <option value="Year 10">Year 10</option>
+                                <option value="Year 11">Year 11</option>
+                                <option value="Year 12">Year 12</option>
+                                <option value="Did not go to high school">Did not go to high school</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="highestQualification">Highest qualification received</label>
+                            <select id="highestQualification" name="highestQualification[]">
+                                <option value="">Select option</option>
+                                <option value="Trade Certificate">Trade Certificate</option>
+                                <option value="Cert. I">Cert. I</option>
+                                <option value="Cert. II">Cert. II</option>
+                                <option value="Cert. III">Cert. III</option>
+                                <option value="Cert. IV">Cert. IV</option>
+                                <option value="Bachelor's degree">Bachelor's degree</option>
+                                <option value="Associate Diploma">Associate Diploma</option>
+                                <option value="Diploma">Diploma</option>
+                                <option value="Masters">Masters</option>
+                                <option value="PhD">PhD</option>
+                                <option value="None">None</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="fieldOfStudy">Main field of study of your highest qualification</label>
+                            <input type="text" id="fieldOfStudy" name="fieldOfStudy[]">
+                        </div>
+                    </div>
+                </template>
+                <div class="navigation">
+                    <button type="button" class="prev-btn">Back to Household</button>
+                    <button type="button" class="next-btn">Next: Dwelling Details</button>
+                </div>
+            </section>
+
+            <!-- Section 3: Dwelling Details -->
+            <section id="section3" class="form-section">
+                <h2>Dwelling Information</h2>
+                <div class="form-group">
+                    <label for="address">Address of the Dwelling</label>
+                    <div class="address-fields">
+                        <input type="text" id="apartmentNumber" name="apartmentNumber" placeholder="Apartment Number">
+                        <input type="text" id="streetNumber" name="streetNumber" placeholder="Street Number" required>
+                        <input type="text" id="street" name="street" placeholder="Street" required>
+                        <input type="text" id="suburb" name="suburb" placeholder="Suburb/City" required>
+                        <select id="state" name="state" required>
+                            <option value="">Select State</option>
+                            <option value="ACT">Australian Capital Territory</option>
+                            <option value="NSW">New South Wales</option>
+                            <option value="NT">Northern Territory</option>
+                            <option value="QLD">Queensland</option>
+                            <option value="SA">South Australia</option>
+                            <option value="TAS">Tasmania</option>
+                            <option value="VIC">Victoria</option>
+                            <option value="WA">Western Australia</option>
+                        </select>
+                        <input type="text" id="postcode" name="postcode" placeholder="Postcode" required pattern="[0-9]{4}">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="dwellingType">Type of Dwelling</label>
+                    <select id="dwellingType" name="dwellingType" required>
+                        <option value="">Select type</option>
+                        <option value="Detached House">Detached House</option>
+                        <option value="Semi-detached House">Semi-detached House</option>
+                        <option value="Apartment">Apartment</option>
+                        <option value="Retirement village">Retirement village</option>
+                        <option value="Caravan">Caravan</option>
+                        <option value="Houseboat">Houseboat</option>
+                        <option value="Boat">Boat</option>
+                        <option value="Tent">Tent</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="dwellingStatus">Is this dwelling:</label>
+                    <select id="dwellingStatus" name="dwellingStatus" required>
+                        <option value="">Select status</option>
+                        <option value="Owned outright">Owned outright</option>
+                        <option value="Owned with Mortgage">Owned with Mortgage</option>
+                        <option value="Rented">Rented</option>
+                        <option value="Rent-free">Rent-free</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Sources of energy for the dwelling (select all that apply)</label>
+                    <div class="checkbox-group">
+                        <label><input type="checkbox" name="energySource[]" value="Mains electricity"> Mains electricity</label>
+                        <label><input type="checkbox" name="energySource[]" value="Photovoltaic Panels"> Photovoltaic Panels</label>
+                        <label><input type="checkbox" name="energySource[]" value="Battery"> Battery</label>
+                        <label><input type="checkbox" name="energySource[]" value="Gas"> Gas</label>
+                        <label><input type="checkbox" name="energySource[]" value="No power source"> No power source</label>
+                        <label><input type="checkbox" name="energySource[]" value="Other"> Other</label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="internetAccess">Internet Access for the dwelling</label>
+                    <select id="internetAccess" name="internetAccess" required>
+                        <option value="">Select type</option>
+                        <option value="fibre to the house">fibre to the house</option>
+                        <option value="fibre to the curb">fibre to the curb</option>
+                        <option value="fibre to the node">fibre to the node</option>
+                        <option value="fixed wireless">fixed wireless</option>
+                        <option value="ADSL">ADSL</option>
+                        <option value="Mobile Broadband">Mobile Broadband</option>
+                        <option value="No Internet">No Internet</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="internetUsage">Average monthly internet download (in GB)?</label>
+                    <input type="number" id="internetUsage" name="internetUsage" min="0" step="1">
+                </div>
+                <div class="form-group">
+                    <label for="bedrooms">How Many Bedrooms in the dwelling?</label>
+                    <input type="number" id="bedrooms" name="bedrooms" min="0" max="20" required>
+                </div>
+                <div class="form-group">
+                    <label>Are there any electric vehicles garaged at the dwelling?</label>
+                    <div class="radio-group">
+                        <label><input type="radio" name="hasElectricVehicle" value="Yes"> Yes</label>
+                        <label><input type="radio" name="hasElectricVehicle" value="No" checked> No</label>
+                    </div>
+                    <div id="electricVehicleDetails" class="conditional-section" style="display: none;">
+                        <div class="form-group">
+                            <label>What type of electric vehicles (select all that apply)</label>
+                            <div class="checkbox-group">
+                                <label><input type="checkbox" name="vehicleType[]" value="car"> car</label>
+                                <label><input type="checkbox" name="vehicleType[]" value="hybrid-car"> hybrid-car</label>
+                                <label><input type="checkbox" name="vehicleType[]" value="SUV"> SUV</label>
+                                <label><input type="checkbox" name="vehicleType[]" value="hybrid-SUV"> hybrid-SUV</label>
+                                <label><input type="checkbox" name="vehicleType[]" value="truck"> truck</label>
+                                <label><input type="checkbox" name="vehicleType[]" value="hybrid-truck"> hybrid-truck</label>
+                                <label><input type="checkbox" name="vehicleType[]" value="scooter"> scooter</label>
+                                <label><input type="checkbox" name="vehicleType[]" value="Motorcycle"> Motorcycle</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="navigation">
+                    <button type="button" class="prev-btn">Back to People Details</button>
+                    <button type="button" class="next-btn">Next: Animal Details</button>
+                </div>
+            </section>
+
+            <!-- Section 4: Animal Details (dynamically generated) -->
+            <section id="section4" class="form-section">
+                <h2>Animal Information</h2>
+                <div id="animalsContainer"></div>
+                <template id="animalTemplate">
+                    <div class="animal-form">
+                        <h3>Animal <span class="animal-number"></span></h3>
+                        <div class="form-group">
+                            <label for="animalType">What is the type of animal?</label>
+                            <input type="text" id="animalType" name="animalType[]" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="animalCount">How many of this type of animal are present?</label>
+                            <input type="number" id="animalCount" name="animalCount[]" min="1" max="100" required>
+                        </div>
+                    </div>
+                </template>
+                <div class="navigation">
+                    <button type="button" class="prev-btn">Back to Dwelling Details</button>
+                    <button type="button" class="next-btn">Next: Feedback</button>
+                </div>
+            </section>
+
+            <!-- Section 5: Feedback -->
+            <section id="section5" class="form-section">
+                <h2>Feedback on the Census Form</h2>
+                <div class="form-group">
+                    <label for="contact">For possible follow-up questions please supply a contact — phone-number or email address</label>
+                    <input type="text" id="contact" name="contact">
+                    <span class="help-icon" data-help="contact-help">?</span>
+                    <div id="contact-help" class="help-text">
+                        This is optional, but will help us if we need to clarify any of your responses.
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="difficulty">How difficult was this questionnaire to navigate?</label>
+                    <select id="difficulty" name="difficulty" required>
+                        <option value="">Select option</option>
+                        <option value="Very Hard">Very Hard</option>
+                        <option value="Hard">Hard</option>
+                        <option value="OK">OK</option>
+                        <option value="Easy">Easy</option>
+                        <option value="Very Easy">Very Easy</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="requirements">Were the input requirements of each question easy to follow?</label>
+                    <select id="requirements" name="requirements" required>
+                        <option value="">Select option</option>
+                        <option value="Very confusing">Very confusing</option>
+                        <option value="Confusing">Confusing</option>
+                        <option value="OK">OK</option>
+                        <option value="Clear">Clear</option>
+                        <option value="Very Clear">Very Clear</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="helpUsage">Did you need to use the Help?</label>
+                    <select id="helpUsage" name="helpUsage" required>
+                        <option value="">Select option</option>
+                        <option value="Very Often">Very Often</option>
+                        <option value="Often">Often</option>
+                        <option value="Occasionally">Occasionally</option>
+                        <option value="Never">Never</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="helpUseful">Did you find the help useful?</label>
+                    <select id="helpUseful" name="helpUseful">
+                        <option value="">Select option</option>
+                        <option value="Yes">Yes</option>
+                        <option value="No">No</option>
+                        <option value="Did not use it">Did not use it</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="comments">Any other comments you would like to make?</label>
+                    <textarea id="comments" name="comments" rows="4"></textarea>
+                </div>
+                <div class="navigation">
+                    <button type="button" class="prev-btn">Back to Animal Details</button>
+                    <button type="submit" class="submit-btn">Submit Census Form</button>
+                </div>
+            </section>
+        </form>
+    </main>
+
+    <footer>
+        <p>© 2025 Australian Bureau of Statistics. All rights reserved.</p>
+    </footer>
+
+    <script src="./js/script.js"></script>
+</body>
+</html>
